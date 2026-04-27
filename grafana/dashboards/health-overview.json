@@ -1,0 +1,813 @@
+{
+  "uid": "healthsync-overview",
+  "title": "Apple Health Overview",
+  "description": "Comprehensive Apple Health data dashboard",
+  "tags": ["health", "apple", "ios"],
+  "timezone": "browser",
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "refresh": "5m",
+  "schemaVersion": 39,
+  "time": {
+    "from": "now-30d",
+    "to": "now"
+  },
+  "timepicker": {
+    "refresh_intervals": ["5s", "10s", "30s", "1m", "5m", "15m", "30m", "1h", "2h", "1d"]
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "user_id",
+        "type": "query",
+        "datasource": {
+          "type": "postgres",
+          "uid": "healthsync-pg"
+        },
+        "definition": "SELECT id AS __value, email AS __text FROM users ORDER BY email",
+        "query": "SELECT id AS __value, email AS __text FROM users ORDER BY email",
+        "refresh": 1,
+        "sort": 1,
+        "current": {},
+        "hide": 0,
+        "includeAll": false,
+        "multi": false
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "row",
+      "title": "Activity Overview",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 },
+      "collapsed": false
+    },
+    {
+      "id": 1,
+      "title": "Daily Steps",
+      "type": "barchart",
+      "datasource": { "type": "postgres", "uid": "healthsync-pg" },
+      "gridPos": { "h": 8, "w": 6, "x": 0, "y": 1 },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "unit": "short",
+          "custom": {
+            "fillOpacity": 80,
+            "gradientMode": "scheme"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": { "mode": "single" },
+        "legend": { "displayMode": "hidden" },
+        "xTickLabelRotation": -45
+      },
+      "targets": [
+        {
+          "datasource": { "type": "postgres", "uid": "healthsync-pg" },
+          "rawSql": "SELECT\n  date_trunc('day', start_date) AS time,\n  SUM(value) AS steps\nFROM quantity_samples\nWHERE type_identifier = 'HKQuantityTypeIdentifierStepCount'\n  AND user_id = '$user_id'\n  AND $__timeFilter(start_date)\nGROUP BY 1\nORDER BY 1",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Daily Active Energy",
+      "type": "timeseries",
+      "datasource": { "type": "postgres", "uid": "healthsync-pg" },
+      "gridPos": { "h": 8, "w": 6, "x": 6, "y": 1 },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "unit": "kcal",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 20,
+            "gradientMode": "scheme",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": { "mode": "single" },
+        "legend": { "displayMode": "list", "placement": "bottom" }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "postgres", "uid": "healthsync-pg" },
+          "rawSql": "SELECT\n  date_trunc('day', start_date) AS time,\n  SUM(value) AS active_energy\nFROM quantity_samples\nWHERE type_identifier = 'HKQuantityTypeIdentifierActiveEnergyBurned'\n  AND user_id = '$user_id'\n  AND $__timeFilter(start_date)\nGROUP BY 1\nORDER BY 1",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Distance Walking/Running",
+      "type": "timeseries",
+      "datasource": { "type": "postgres", "uid": "healthsync-pg" },
+      "gridPos": { "h": 8, "w": 6, "x": 12, "y": 1 },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "unit": "km",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 20,
+            "gradientMode": "scheme",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": { "mode": "single" },
+        "legend": { "displayMode": "list", "placement": "bottom" }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "postgres", "uid": "healthsync-pg" },
+          "rawSql": "SELECT\n  date_trunc('day', start_date) AS time,\n  SUM(value) / 1000.0 AS distance_km\nFROM quantity_samples\nWHERE type_identifier = 'HKQuantityTypeIdentifierDistanceWalkingRunning'\n  AND user_id = '$user_id'\n  AND $__timeFilter(start_date)\nGROUP BY 1\nORDER BY 1",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Flights Climbed",
+      "type": "timeseries",
+      "datasource": { "type": "postgres", "uid": "healthsync-pg" },
+      "gridPos": { "h": 8, "w": 6, "x": 18, "y": 1 },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "unit": "short",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 20,
+            "gradientMode": "scheme",
+            "drawStyle": "bars",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": { "mode": "single" },
+        "legend": { "displayMode": "hidden" }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "postgres", "uid": "healthsync-pg" },
+          "rawSql": "SELECT\n  date_trunc('day', start_date) AS time,\n  SUM(value) AS flights\nFROM quantity_samples\nWHERE type_identifier = 'HKQuantityTypeIdentifierFlightsClimbed'\n  AND user_id = '$user_id'\n  AND $__timeFilter(start_date)\nGROUP BY 1\nORDER BY 1",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "type": "row",
+      "title": "Heart Health",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 9 },
+      "collapsed": false
+    },
+    {
+      "id": 5,
+      "title": "Heart Rate",
+      "type": "timeseries",
+      "datasource": { "type": "postgres", "uid": "healthsync-pg" },
+      "gridPos": { "h": 8, "w": 6, "x": 0, "y": 10 },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "fixedColor": "red", "mode": "fixed" },
+          "unit": "bpm",
+          "custom": {
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "spanNulls": false,
+            "pointSize": 3,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "min_hr" },
+            "properties": [
+              { "id": "color", "value": { "fixedColor": "blue", "mode": "fixed" } }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "max_hr" },
+            "properties": [
+              { "id": "color", "value": { "fixedColor": "orange", "mode": "fixed" } }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "tooltip": { "mode": "multi" },
+        "legend": { "displayMode": "list", "placement": "bottom" }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "postgres", "uid": "healthsync-pg" },
+          "rawSql": "SELECT\n  date_trunc('hour', start_date) AS time,\n  AVG(value) AS avg_hr,\n  MIN(value) AS min_hr,\n  MAX(value) AS max_hr\nFROM quantity_samples\nWHERE type_identifier = 'HKQuantityTypeIdentifierHeartRate'\n  AND user_id = '$user_id'\n  AND $__timeFilter(start_date)\nGROUP BY 1\nORDER BY 1",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Resting Heart Rate",
+      "type": "timeseries",
+      "datasource": { "type": "postgres", "uid": "healthsync-pg" },
+      "gridPos": { "h": 8, "w": 6, "x": 6, "y": 10 },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "fixedColor": "dark-red", "mode": "fixed" },
+          "unit": "bpm",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 15,
+            "spanNulls": true,
+            "showPoints": "always",
+            "pointSize": 5
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": { "mode": "single" },
+        "legend": { "displayMode": "hidden" }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "postgres", "uid": "healthsync-pg" },
+          "rawSql": "SELECT\n  start_date AS time,\n  value AS resting_hr\nFROM quantity_samples\nWHERE type_identifier = 'HKQuantityTypeIdentifierRestingHeartRate'\n  AND user_id = '$user_id'\n  AND $__timeFilter(start_date)\nORDER BY start_date",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Heart Rate Variability",
+      "type": "timeseries",
+      "datasource": { "type": "postgres", "uid": "healthsync-pg" },
+      "gridPos": { "h": 8, "w": 6, "x": 12, "y": 10 },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "fixedColor": "purple", "mode": "fixed" },
+          "unit": "ms",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 15,
+            "spanNulls": true,
+            "showPoints": "always",
+            "pointSize": 4
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": { "mode": "single" },
+        "legend": { "displayMode": "hidden" }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "postgres", "uid": "healthsync-pg" },
+          "rawSql": "SELECT\n  start_date AS time,\n  value * 1000 AS hrv_ms\nFROM quantity_samples\nWHERE type_identifier = 'HKQuantityTypeIdentifierHeartRateVariabilitySDNN'\n  AND user_id = '$user_id'\n  AND $__timeFilter(start_date)\nORDER BY start_date",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Blood Oxygen (SpO₂)",
+      "type": "timeseries",
+      "datasource": { "type": "postgres", "uid": "healthsync-pg" },
+      "gridPos": { "h": 8, "w": 6, "x": 18, "y": 10 },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "fixedColor": "blue", "mode": "fixed" },
+          "unit": "percent",
+          "min": 85,
+          "max": 100,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 20,
+            "spanNulls": true,
+            "showPoints": "always",
+            "pointSize": 5
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": { "mode": "single" },
+        "legend": { "displayMode": "hidden" }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "postgres", "uid": "healthsync-pg" },
+          "rawSql": "SELECT\n  start_date AS time,\n  value * 100 AS spo2\nFROM quantity_samples\nWHERE type_identifier = 'HKQuantityTypeIdentifierOxygenSaturation'\n  AND user_id = '$user_id'\n  AND $__timeFilter(start_date)\nORDER BY start_date",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "type": "row",
+      "title": "Body Measurements",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 18 },
+      "collapsed": false
+    },
+    {
+      "id": 9,
+      "title": "Body Weight Trend",
+      "type": "timeseries",
+      "datasource": { "type": "postgres", "uid": "healthsync-pg" },
+      "gridPos": { "h": 8, "w": 10, "x": 0, "y": 19 },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "fixedColor": "green", "mode": "fixed" },
+          "unit": "masskg",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "spanNulls": true,
+            "showPoints": "always",
+            "pointSize": 5
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": { "mode": "single" },
+        "legend": { "displayMode": "hidden" }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "postgres", "uid": "healthsync-pg" },
+          "rawSql": "SELECT\n  start_date AS time,\n  value AS weight\nFROM quantity_samples\nWHERE type_identifier = 'HKQuantityTypeIdentifierBodyMass'\n  AND user_id = '$user_id'\n  AND $__timeFilter(start_date)\nORDER BY start_date",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "title": "BMI",
+      "type": "stat",
+      "datasource": { "type": "postgres", "uid": "healthsync-pg" },
+      "gridPos": { "h": 8, "w": 7, "x": 10, "y": 19 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "blue", "value": null },
+              { "color": "green", "value": 18.5 },
+              { "color": "yellow", "value": 25 },
+              { "color": "orange", "value": 30 },
+              { "color": "red", "value": 35 }
+            ]
+          },
+          "color": { "mode": "thresholds" }
+        },
+        "overrides": []
+      },
+      "options": {
+        "textMode": "auto",
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "postgres", "uid": "healthsync-pg" },
+          "rawSql": "SELECT\n  start_date AS time,\n  value AS bmi\nFROM quantity_samples\nWHERE type_identifier = 'HKQuantityTypeIdentifierBodyMassIndex'\n  AND user_id = '$user_id'\n  AND $__timeFilter(start_date)\nORDER BY start_date DESC\nLIMIT 1",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "title": "Body Fat %",
+      "type": "gauge",
+      "datasource": { "type": "postgres", "uid": "healthsync-pg" },
+      "gridPos": { "h": 8, "w": 7, "x": 17, "y": 19 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 50,
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "blue", "value": null },
+              { "color": "green", "value": 10 },
+              { "color": "yellow", "value": 20 },
+              { "color": "orange", "value": 30 },
+              { "color": "red", "value": 40 }
+            ]
+          },
+          "color": { "mode": "thresholds" }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true
+      },
+      "targets": [
+        {
+          "datasource": { "type": "postgres", "uid": "healthsync-pg" },
+          "rawSql": "SELECT\n  start_date AS time,\n  value * 100 AS body_fat\nFROM quantity_samples\nWHERE type_identifier = 'HKQuantityTypeIdentifierBodyFatPercentage'\n  AND user_id = '$user_id'\n  AND $__timeFilter(start_date)\nORDER BY start_date DESC\nLIMIT 1",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "type": "row",
+      "title": "Sleep",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 27 },
+      "collapsed": false
+    },
+    {
+      "id": 12,
+      "title": "Sleep Analysis",
+      "type": "barchart",
+      "datasource": { "type": "postgres", "uid": "healthsync-pg" },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 28 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "h",
+          "custom": {
+            "fillOpacity": 80,
+            "stacking": { "mode": "normal", "group": "A" }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "deep_sleep" },
+            "properties": [
+              { "id": "color", "value": { "fixedColor": "dark-blue", "mode": "fixed" } },
+              { "id": "displayName", "value": "Deep Sleep" }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "core_sleep" },
+            "properties": [
+              { "id": "color", "value": { "fixedColor": "blue", "mode": "fixed" } },
+              { "id": "displayName", "value": "Core Sleep" }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "rem_sleep" },
+            "properties": [
+              { "id": "color", "value": { "fixedColor": "light-blue", "mode": "fixed" } },
+              { "id": "displayName", "value": "REM Sleep" }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "awake" },
+            "properties": [
+              { "id": "color", "value": { "fixedColor": "orange", "mode": "fixed" } },
+              { "id": "displayName", "value": "Awake" }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "tooltip": { "mode": "multi" },
+        "legend": { "displayMode": "list", "placement": "bottom" },
+        "xTickLabelRotation": -45,
+        "stacking": "normal"
+      },
+      "targets": [
+        {
+          "datasource": { "type": "postgres", "uid": "healthsync-pg" },
+          "rawSql": "SELECT\n  date_trunc('day', start_date) AS time,\n  SUM(CASE WHEN value = 3 THEN EXTRACT(EPOCH FROM (end_date - start_date)) / 3600.0 ELSE 0 END) AS deep_sleep,\n  SUM(CASE WHEN value = 4 THEN EXTRACT(EPOCH FROM (end_date - start_date)) / 3600.0 ELSE 0 END) AS core_sleep,\n  SUM(CASE WHEN value = 5 THEN EXTRACT(EPOCH FROM (end_date - start_date)) / 3600.0 ELSE 0 END) AS rem_sleep,\n  SUM(CASE WHEN value = 2 THEN EXTRACT(EPOCH FROM (end_date - start_date)) / 3600.0 ELSE 0 END) AS awake\nFROM category_samples\nWHERE type_identifier = 'HKCategoryTypeIdentifierSleepAnalysis'\n  AND user_id = '$user_id'\n  AND $__timeFilter(start_date)\nGROUP BY 1\nORDER BY 1",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "type": "row",
+      "title": "Workouts",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 36 },
+      "collapsed": false
+    },
+    {
+      "id": 13,
+      "title": "Workouts by Type",
+      "type": "piechart",
+      "datasource": { "type": "postgres", "uid": "healthsync-pg" },
+      "gridPos": { "h": 8, "w": 6, "x": 0, "y": 37 },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": { "mode": "single" },
+        "legend": { "displayMode": "table", "placement": "right", "values": ["value", "percent"] },
+        "pieType": "donut",
+        "reduceOptions": {
+          "calcs": ["sum"],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "postgres", "uid": "healthsync-pg" },
+          "rawSql": "SELECT\n  workout_activity_type AS metric,\n  COUNT(*) AS count\nFROM workouts\nWHERE user_id = '$user_id'\n  AND $__timeFilter(start_date)\nGROUP BY workout_activity_type\nORDER BY count DESC",
+          "format": "table",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "title": "Workout Duration",
+      "type": "timeseries",
+      "datasource": { "type": "postgres", "uid": "healthsync-pg" },
+      "gridPos": { "h": 8, "w": 6, "x": 6, "y": 37 },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "fixedColor": "yellow", "mode": "fixed" },
+          "unit": "m",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 20,
+            "drawStyle": "bars",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": { "mode": "single" },
+        "legend": { "displayMode": "hidden" }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "postgres", "uid": "healthsync-pg" },
+          "rawSql": "SELECT\n  start_date AS time,\n  duration / 60.0 AS duration_min\nFROM workouts\nWHERE user_id = '$user_id'\n  AND $__timeFilter(start_date)\nORDER BY start_date",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "title": "Workout Distance",
+      "type": "timeseries",
+      "datasource": { "type": "postgres", "uid": "healthsync-pg" },
+      "gridPos": { "h": 8, "w": 6, "x": 12, "y": 37 },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "fixedColor": "green", "mode": "fixed" },
+          "unit": "km",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 20,
+            "drawStyle": "bars",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": { "mode": "single" },
+        "legend": { "displayMode": "hidden" }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "postgres", "uid": "healthsync-pg" },
+          "rawSql": "SELECT\n  start_date AS time,\n  total_distance / 1000.0 AS distance_km\nFROM workouts\nWHERE user_id = '$user_id'\n  AND total_distance IS NOT NULL\n  AND $__timeFilter(start_date)\nORDER BY start_date",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "title": "Workout Energy Burned",
+      "type": "timeseries",
+      "datasource": { "type": "postgres", "uid": "healthsync-pg" },
+      "gridPos": { "h": 8, "w": 6, "x": 18, "y": 37 },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "fixedColor": "orange", "mode": "fixed" },
+          "unit": "kcal",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 20,
+            "drawStyle": "bars",
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": { "mode": "single" },
+        "legend": { "displayMode": "hidden" }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "postgres", "uid": "healthsync-pg" },
+          "rawSql": "SELECT\n  start_date AS time,\n  total_energy_burned AS energy_kcal\nFROM workouts\nWHERE user_id = '$user_id'\n  AND total_energy_burned IS NOT NULL\n  AND $__timeFilter(start_date)\nORDER BY start_date",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "type": "row",
+      "title": "Vitals",
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 45 },
+      "collapsed": false
+    },
+    {
+      "id": 17,
+      "title": "Blood Pressure",
+      "type": "timeseries",
+      "datasource": { "type": "postgres", "uid": "healthsync-pg" },
+      "gridPos": { "h": 8, "w": 6, "x": 0, "y": 46 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "mmHg",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "spanNulls": true,
+            "showPoints": "always",
+            "pointSize": 5
+          }
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "systolic" },
+            "properties": [
+              { "id": "color", "value": { "fixedColor": "red", "mode": "fixed" } }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "diastolic" },
+            "properties": [
+              { "id": "color", "value": { "fixedColor": "blue", "mode": "fixed" } }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "tooltip": { "mode": "multi" },
+        "legend": { "displayMode": "list", "placement": "bottom" }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "postgres", "uid": "healthsync-pg" },
+          "rawSql": "SELECT\n  s.start_date AS time,\n  MAX(CASE WHEN s.type_identifier = 'HKQuantityTypeIdentifierBloodPressureSystolic' THEN s.value END) AS systolic,\n  MAX(CASE WHEN s.type_identifier = 'HKQuantityTypeIdentifierBloodPressureDiastolic' THEN s.value END) AS diastolic\nFROM quantity_samples s\nWHERE s.type_identifier IN (\n  'HKQuantityTypeIdentifierBloodPressureSystolic',\n  'HKQuantityTypeIdentifierBloodPressureDiastolic'\n)\n  AND s.user_id = '$user_id'\n  AND $__timeFilter(s.start_date)\nGROUP BY s.start_date\nORDER BY s.start_date",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "title": "Respiratory Rate",
+      "type": "timeseries",
+      "datasource": { "type": "postgres", "uid": "healthsync-pg" },
+      "gridPos": { "h": 8, "w": 6, "x": 6, "y": 46 },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "fixedColor": "light-green", "mode": "fixed" },
+          "unit": "breaths/min",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 15,
+            "spanNulls": true,
+            "showPoints": "auto"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": { "mode": "single" },
+        "legend": { "displayMode": "hidden" }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "postgres", "uid": "healthsync-pg" },
+          "rawSql": "SELECT\n  start_date AS time,\n  value AS resp_rate\nFROM quantity_samples\nWHERE type_identifier = 'HKQuantityTypeIdentifierRespiratoryRate'\n  AND user_id = '$user_id'\n  AND $__timeFilter(start_date)\nORDER BY start_date",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "title": "Body Temperature",
+      "type": "timeseries",
+      "datasource": { "type": "postgres", "uid": "healthsync-pg" },
+      "gridPos": { "h": 8, "w": 6, "x": 12, "y": 46 },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "fixedColor": "semi-dark-red", "mode": "fixed" },
+          "unit": "celsius",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 15,
+            "spanNulls": true,
+            "showPoints": "always",
+            "pointSize": 5
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": { "mode": "single" },
+        "legend": { "displayMode": "hidden" }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "postgres", "uid": "healthsync-pg" },
+          "rawSql": "SELECT\n  start_date AS time,\n  value AS temperature\nFROM quantity_samples\nWHERE type_identifier = 'HKQuantityTypeIdentifierBodyTemperature'\n  AND user_id = '$user_id'\n  AND $__timeFilter(start_date)\nORDER BY start_date",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "title": "Blood Glucose",
+      "type": "timeseries",
+      "datasource": { "type": "postgres", "uid": "healthsync-pg" },
+      "gridPos": { "h": 8, "w": 6, "x": 18, "y": 46 },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "fixedColor": "dark-yellow", "mode": "fixed" },
+          "unit": "mg/dL",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 15,
+            "spanNulls": true,
+            "showPoints": "always",
+            "pointSize": 5
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "green", "value": 70 },
+              { "color": "yellow", "value": 100 },
+              { "color": "orange", "value": 126 },
+              { "color": "red", "value": 200 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "tooltip": { "mode": "single" },
+        "legend": { "displayMode": "hidden" }
+      },
+      "targets": [
+        {
+          "datasource": { "type": "postgres", "uid": "healthsync-pg" },
+          "rawSql": "SELECT\n  start_date AS time,\n  value AS glucose\nFROM quantity_samples\nWHERE type_identifier = 'HKQuantityTypeIdentifierBloodGlucose'\n  AND user_id = '$user_id'\n  AND $__timeFilter(start_date)\nORDER BY start_date",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ]
+    }
+  ]
+}
